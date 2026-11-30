@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldHunter AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#080d16;color:white;font-family:Arial}
+header{text-align:center;padding:20px}
+h1{color:#f5c542;font-size:30px}
+header p{color:#8994a8}
+.card{background:#111a29;border:1px solid #263348;border-radius:15px;padding:18px;margin-bottom:14px}
+.title{color:#f5c542;font-size:15px}
+.value{font-size:25px;font-weight:bold;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#f5c542;color:#080d16;font-size:16px;font-weight:bold}
+.green{color:#00db91}
+.red{color:#ff5151}
+.small{font-size:13px;color:#8994a8;line-height:1.8}
+</style>
+</head>
+<body>
+
+<header>
+<h1>GoldHunter AI</h1>
+<p>نظام تحليل وتداول الذهب الذكي</p>
+</header>
+
+<div class="card">
+<div class="title">حالة الخادم</div>
+<div class="value" id="server">جاري الاتصال...</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<div class="title">سعر الذهب XAUUSD</div>
+<div class="value" id="price">--</div>
+</div>
+
+<div class="card">
+<div class="title">اتصال MT5</div>
+<div class="value" id="mt5">غير متصل</div>
+</div>
+
+<div class="card">
+<div class="title">Balance</div>
+<div class="value" id="balance">--</div>
+</div>
+
+<div class="card">
+<div class="title">Equity</div>
+<div class="value" id="equity">--</div>
+</div>
+</div>
+
+<div class="card">
+<div class="title">آخر تحديث</div>
+<div class="value" id="update" style="font-size:15px">لا توجد بيانات</div>
+</div>
+
+<div class="card">
+<div class="title">محرك التداول</div>
+<p class="small">
+المحرك الآلي غير مفعل حالياً. الواجهة تعرض البيانات فقط.
+لن يتم فتح أو إغلاق أي صفقات حقيقية قبل تجهيز واختبار Expert Advisor على حساب تجريبي.
+</p>
+</div>
+
+<button onclick="loadData()">تحديث البيانات</button>
+
+<script>
+async function loadData(){
+try{
+const response=await fetch("/api/mt5/status");
+if(!response.ok)throw new Error("Server error");
+const d=await response.json();
+
+document.getElementById("server").textContent="متصل";
+document.getElementById("server").className="value green";
+
+document.getElementById("price").textContent=d.price || "--";
+document.getElementById("mt5").textContent=d.connected?"متصل":"غير متصل";
+document.getElementById("mt5").className="value "+(d.connected?"green":"red");
+document.getElementById("balance").textContent=d.balance ?? "--";
+document.getElementById("equity").textContent=d.equity ?? "--";
+document.getElementById("update").textContent=d.lastUpdate || "لا توجد بيانات";
+
+}catch(e){
+document.getElementById("server").textContent="تعذر الاتصال";
+document.getElementById("server").className="value red";
+}
+}
+
+loadData();
+setInterval(loadData,5000);
+</script>
+
+</body>
+</html>
