@@ -1,1 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldHunter AI</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:18px;
+background:#080d16;
+color:#fff;
+font-family:Arial,sans-serif;
+}
+header{
+text-align:center;
+padding:20px 0;
+}
+h1{
+color:#f5c542;
+font-size:30px;
+margin:5px;
+}
+.subtitle{color:#8994a8}
+.card{
+background:#111a29;
+border:1px solid #263348;
+border-radius:15px;
+padding:18px;
+margin-bottom:15px;
+}
+.title{color:#f5c542;font-size:17px}
+.value{
+font-size:25px;
+font-weight:bold;
+margin-top:12px;
+}
+.status{color:#ff5151}
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:10px;
+background:#f5c542;
+color:#080d16;
+font-weight:bold;
+font-size:16px;
+}
+.note{
+color:#8994a8;
+font-size:13px;
+line-height:1.8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GoldHunter AI</h1>
+<div class="subtitle">نظام تحليل الذهب الذكي</div>
+</header>
+
+<div class="card">
+<div class="title">حالة الخادم</div>
+<div class="value status" id="server">جاري الاتصال...</div>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<div class="title">سعر الذهب XAUUSD</div>
+<div class="value" id="price">--</div>
+</div>
+
+<div class="card">
+<div class="title">حالة MT5</div>
+<div class="value" id="mt5">غير متصل</div>
+</div>
+
+<div class="card">
+<div class="title">رصيد الحساب</div>
+<div class="value" id="balance">--</div>
+</div>
+
+<div class="card">
+<div class="title">Equity</div>
+<div class="value" id="equity">--</div>
+</div>
+
+</div>
+
+<div class="card">
+<div class="title">آخر تحديث</div>
+<div class="value" id="update" style="font-size:15px">لا توجد بيانات</div>
+</div>
+
+<div class="card">
+<div class="title">محرك التداول</div>
+<p class="note">
+محرك التداول الآلي غير مفعل حالياً.
+لا توجد صفقات حقيقية يتم فتحها أو إغلاقها بواسطة هذه الواجهة.
+</p>
+</div>
+
+<button onclick="loadData()">تحديث البيانات</button>
+
+<script>
+async function loadData(){
+const server=document.getElementById("server");
+
+try{
+const response=await fetch("/api/mt5/status");
+if(!response.ok) throw new Error("Server error");
+
+const data=await response.json();
+
+server.textContent="الخادم متصل";
+server.style.color="#00db91";
+
+document.getElementById("price").textContent=
+data.price || "--";
+
+document.getElementById("mt5").textContent=
+data.connected ? "متصل" : "غير متصل";
+
+document.getElementById("mt5").style.color=
+data.connected ? "#00db91" : "#ff5151";
+
+document.getElementById("balance").textContent=
+data.balance ?? "--";
+
+document.getElementById("equity").textContent=
+data.equity ?? "--";
+
+document.getElementById("update").textContent=
+data.lastUpdate || "لا توجد بيانات";
+
+}catch(error){
+server.textContent="تعذر الاتصال بالخادم";
+server.style.color="#ff5151";
+}
+}
+
+loadData();
+setInterval(loadData,5000);
+</script>
+
+</body>
+</html>
